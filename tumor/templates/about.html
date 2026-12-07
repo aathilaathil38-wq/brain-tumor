@@ -1,0 +1,977 @@
+
+{% extends "base.html" %}
+
+{% block title %}About | Brain Tumor AI{% endblock %}
+
+{% block content %}
+
+<style>
+.bt-about {
+    --about-bg: #080f20;
+    --about-panel: #111c32;
+    --about-blue: #76a5ff;
+    --about-cyan: #65e5f3;
+    --about-text: #f2f6ff;
+    --about-muted: #a5b3cb;
+
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding: 35px 0 55px;
+    color: var(--about-text);
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+}
+
+.bt-about *,
+.bt-about *::before,
+.bt-about *::after {
+    box-sizing: border-box;
+}
+
+.bt-about-inner {
+    width: calc(100% - 40px);
+    max-width: 1160px;
+    margin: auto;
+}
+
+.bt-about a {
+    text-decoration: none;
+}
+
+/* HERO */
+
+.about-hero {
+    display: grid;
+    grid-template-columns: 1.05fr .95fr;
+    align-items: center;
+    gap: 55px;
+    padding: 35px 0 65px;
+}
+
+.about-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 14px;
+    color: #a9dcff;
+    background: rgba(78,130,245,.10);
+    border: 1px solid rgba(113,168,255,.27);
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 750;
+    letter-spacing: 1.5px;
+}
+
+.about-eyebrow span {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--about-cyan);
+    box-shadow: 0 0 12px var(--about-cyan);
+}
+
+.about-title {
+    margin: 25px 0 18px;
+    color: var(--about-text);
+    font-size: clamp(38px,5vw,61px);
+    font-weight: 850;
+    line-height: 1.1;
+    letter-spacing: -2px;
+}
+
+.about-gradient {
+    display: block;
+    color: #7cc7ff;
+    background: linear-gradient(100deg,#8db4ff,#65e5f3);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.about-description {
+    max-width: 560px;
+    margin: 0;
+    color: var(--about-muted);
+    font-size: 14px;
+    line-height: 1.95;
+}
+
+.about-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 27px;
+}
+
+.about-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 47px;
+    padding: 12px 19px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 750;
+    transition: transform .25s, box-shadow .25s;
+}
+
+.about-btn:hover {
+    transform: translateY(-3px);
+}
+
+.about-btn-primary {
+    color: #071526;
+    background: linear-gradient(110deg,#83abff,#6ce5f2);
+    box-shadow: 0 8px 25px rgba(81,157,255,.18);
+}
+
+.about-btn-primary:hover {
+    color: #071526;
+    box-shadow: 0 12px 30px rgba(81,157,255,.3);
+}
+
+.about-btn-outline {
+    color: #eaf1ff;
+    border: 1px solid rgba(159,185,235,.25);
+    background: rgba(255,255,255,.035);
+}
+
+.about-btn-outline:hover {
+    color: white;
+    border-color: var(--about-blue);
+}
+
+/* NEW HERO VISUAL - AI NEURAL NETWORK */
+
+.about-network-card {
+    position: relative;
+    min-height: 385px;
+    overflow: hidden;
+    padding: 24px;
+    border: 1px solid rgba(139,173,245,.22);
+    border-radius: 25px;
+    background:
+        radial-gradient(circle at 50% 45%,
+        rgba(65,112,194,.2),transparent 55%),
+        linear-gradient(145deg,#192946,#0b1427);
+    box-shadow: 0 25px 70px rgba(0,0,0,.23);
+}
+
+.about-network-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: .17;
+    background-image:
+        linear-gradient(rgba(103,158,255,.2) 1px,transparent 1px),
+        linear-gradient(90deg,rgba(103,158,255,.2) 1px,transparent 1px);
+    background-size: 27px 27px;
+}
+
+.network-top,
+.network-bottom {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.network-top {
+    color: #e7efff;
+    font-size: 12px;
+    font-weight: 750;
+}
+
+.network-status {
+    color: #82e9ca;
+    font-size: 10px;
+    letter-spacing: 1px;
+}
+
+.network-canvas {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 270px;
+}
+
+.network-svg {
+    width: 100%;
+    max-width: 380px;
+    overflow: visible;
+}
+
+.network-line {
+    fill: none;
+    stroke: #719eff;
+    stroke-width: 1.15;
+    stroke-opacity: .5;
+}
+
+.network-line-bright {
+    fill: none;
+    stroke: #65e5f3;
+    stroke-width: 1.5;
+    stroke-opacity: .8;
+}
+
+.network-node {
+    fill: #182b49;
+    stroke: #8ebaff;
+    stroke-width: 1.5;
+}
+
+.network-node-bright {
+    fill: #65e5f3;
+    stroke: #d5ffff;
+    stroke-width: 1.5;
+    filter: drop-shadow(0 0 5px rgba(101,229,243,.8));
+}
+
+.network-core {
+    fill: #1b3b62;
+    stroke: #65e5f3;
+    stroke-width: 2;
+    filter: drop-shadow(0 0 12px rgba(101,229,243,.5));
+}
+
+.network-pulse {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: network-pulse 2.5s ease-in-out infinite;
+}
+
+.network-pulse:nth-of-type(2n) {
+    animation-delay: .7s;
+}
+
+@keyframes network-pulse {
+    0%,100% { opacity: .55; }
+    50% { opacity: 1; }
+}
+
+.network-bottom {
+    padding-top: 14px;
+    border-top: 1px solid rgba(143,166,209,.15);
+    color: #9aabc5;
+    font-size: 11px;
+}
+
+.network-bottom strong {
+    color: #dce8ff;
+}
+
+.network-bottom span:last-child {
+    color: #82e9ca;
+}
+
+/* SECTION HEADINGS */
+
+.about-section {
+    margin-top: 12px;
+    padding-top: 25px;
+}
+
+.about-section-heading {
+    margin-bottom: 24px;
+}
+
+.about-kicker {
+    margin-bottom: 9px;
+    color: #7bcfff;
+    font-size: 11px;
+    font-weight: 750;
+    letter-spacing: 1.7px;
+    text-transform: uppercase;
+}
+
+.about-section-heading h2 {
+    margin: 0;
+    color: #f1f5ff;
+    font-size: clamp(25px,3vw,34px);
+    font-weight: 800;
+    letter-spacing: -.8px;
+}
+
+.about-section-heading p {
+    max-width: 680px;
+    margin: 10px 0 0;
+    color: var(--about-muted);
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+/* OVERVIEW */
+
+.about-overview {
+    display: grid;
+    grid-template-columns: 1.1fr .9fr;
+    gap: 20px;
+}
+
+.about-panel {
+    padding: 27px;
+    border: 1px solid rgba(143,166,209,.16);
+    border-radius: 19px;
+    background: linear-gradient(145deg,rgba(24,38,65,.84),rgba(13,23,43,.92));
+}
+
+.about-panel h3 {
+    margin: 0 0 13px;
+    color: #edf4ff;
+    font-size: 18px;
+    font-weight: 750;
+}
+
+.about-panel p {
+    margin: 0;
+    color: #a5b4cc;
+    font-size: 13px;
+    line-height: 1.9;
+}
+
+.about-overview-accent {
+    position: relative;
+    overflow: hidden;
+    border-color: rgba(102,174,255,.22);
+}
+
+.about-mini-label {
+    display: inline-block;
+    margin-bottom: 17px;
+    padding: 7px 10px;
+    color: #8de0f7;
+    background: rgba(73,158,244,.11);
+    border: 1px solid rgba(108,179,255,.2);
+    border-radius: 8px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .7px;
+}
+
+/* OBJECTIVES */
+
+.about-objective-grid {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 15px;
+}
+
+.about-objective {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 21px;
+    border: 1px solid rgba(143,166,209,.14);
+    border-radius: 15px;
+    background: rgba(19,31,54,.72);
+    transition: transform .22s,border-color .22s;
+}
+
+.about-objective:hover {
+    transform: translateY(-3px);
+    border-color: rgba(104,176,255,.43);
+}
+
+.about-check {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid rgba(103,186,255,.26);
+    border-radius: 10px;
+    color: #8bdff4;
+    background: rgba(78,127,235,.13);
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.about-objective h3 {
+    margin: 2px 0 7px;
+    color: #eff4ff;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.about-objective p {
+    margin: 0;
+    color: #9eafc8;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+/* WORKFLOW */
+
+.about-workflow {
+    display: grid;
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    gap: 14px;
+}
+
+.about-step {
+    min-width: 0;
+    padding: 22px 18px;
+    border: 1px solid rgba(143,166,209,.14);
+    border-radius: 16px;
+    background: rgba(17,29,51,.82);
+    transition: transform .22s,border-color .22s;
+}
+
+.about-step:hover {
+    transform: translateY(-4px);
+    border-color: rgba(104,176,255,.4);
+}
+
+.about-step-number {
+    margin-bottom: 23px;
+    color: #81cfff;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.about-step h3 {
+    margin: 0 0 9px;
+    color: #edf4ff;
+    font-size: 14px;
+    font-weight: 750;
+}
+
+.about-step p {
+    margin: 0;
+    color: #a0b0c9;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+/* TECHNOLOGIES */
+
+.about-tech-grid {
+    display: grid;
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    gap: 13px;
+}
+
+.about-tech {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid rgba(143,166,209,.15);
+    border-radius: 13px;
+    background: rgba(21,33,57,.74);
+    transition: border-color .2s,transform .2s;
+}
+
+.about-tech:hover {
+    transform: translateY(-3px);
+    border-color: rgba(110,187,255,.4);
+}
+
+.about-tech-icon {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid rgba(120,171,255,.23);
+    border-radius: 10px;
+    color: #a1d9ff;
+    background: rgba(77,122,235,.12);
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.about-tech-name {
+    overflow-wrap: anywhere;
+    color: #e5edff;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* DISCLAIMER */
+
+.about-disclaimer {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-top: 35px;
+    padding: 24px;
+    border: 1px solid rgba(255,190,105,.22);
+    border-radius: 16px;
+    background: rgba(89,62,29,.15);
+}
+
+.about-warning-icon {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 39px;
+    height: 39px;
+    border: 1px solid rgba(255,195,117,.25);
+    border-radius: 12px;
+    color: #ffd18d;
+    background: rgba(255,180,83,.10);
+    font-size: 18px;
+    font-weight: 800;
+}
+
+.about-disclaimer h3 {
+    margin: 1px 0 8px;
+    color: #ffe0ad;
+    font-size: 15px;
+    font-weight: 750;
+}
+
+.about-disclaimer p {
+    margin: 0;
+    color: #c0b7a9;
+    font-size: 12px;
+    line-height: 1.9;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:900px) {
+    .about-hero {
+        grid-template-columns: 1fr;
+        gap: 30px;
+    }
+
+    .about-network-card {
+        width: 100%;
+        max-width: 550px;
+        margin: auto;
+    }
+
+    .about-workflow {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+
+    .about-tech-grid {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+}
+
+@media(max-width:600px) {
+    .bt-about {
+        padding-top: 15px;
+    }
+
+    .bt-about-inner {
+        width: calc(100% - 28px);
+    }
+
+    .about-hero {
+        padding: 24px 0 40px;
+    }
+
+    .about-title {
+        font-size: clamp(36px,10vw,48px);
+        letter-spacing: -1.4px;
+    }
+
+    .about-description {
+        font-size: 13px;
+    }
+
+    .about-hero-actions {
+        flex-direction: column;
+    }
+
+    .about-btn {
+        width: 100%;
+    }
+
+    .about-network-card {
+        min-height: 320px;
+        padding: 17px;
+    }
+
+    .network-canvas {
+        min-height: 240px;
+    }
+
+    .about-overview,
+    .about-objective-grid,
+    .about-workflow {
+        grid-template-columns: 1fr;
+    }
+
+    .about-panel {
+        padding: 22px;
+    }
+
+    .about-disclaimer {
+        padding: 18px;
+    }
+}
+
+@media(prefers-reduced-motion:reduce) {
+    .bt-about *,
+    .bt-about *::before,
+    .bt-about *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+</style>
+
+<div class="bt-about">
+<div class="bt-about-inner">
+
+    <!-- HERO -->
+    <section class="about-hero">
+
+        <div>
+            <div class="about-eyebrow">
+                <span></span>
+                ABOUT THE PROJECT
+            </div>
+
+            <h1 class="about-title">
+                Understanding
+                <span class="about-gradient">AI Beyond Images.</span>
+            </h1>
+
+            <p class="about-description">
+                Explore how deep learning, medical imaging and web
+                technology work together in our Brain Tumor AI
+                prototype. This project demonstrates MRI image
+                classification, prediction confidence and Grad-CAM
+                visualization through a simple web interface.
+            </p>
+
+            <div class="about-hero-actions">
+                <a href="{% url 'tumor:prediction' %}"
+                   class="about-btn about-btn-primary">
+                    Try Prediction <span aria-hidden="true">→</span>
+                </a>
+
+                <a href="{% url 'tumor:home' %}"
+                   class="about-btn about-btn-outline">
+                    Back to Home
+                </a>
+            </div>
+        </div>
+
+        <!-- NEURAL NETWORK VISUAL INSTEAD OF BRAIN SCAN -->
+        <div class="about-network-card">
+
+            <div class="network-top">
+                <span>Neural Network Lab</span>
+                <span class="network-status">● AI MODEL</span>
+            </div>
+
+            <div class="network-canvas">
+                <svg class="network-svg"
+                     viewBox="0 0 380 280"
+                     xmlns="http://www.w3.org/2000/svg"
+                     role="img"
+                     aria-label="Abstract artificial neural network with connected nodes">
+
+                    <!-- Input to hidden layer -->
+                    <g class="network-line">
+                        <path d="M45 45 L145 35"/>
+                        <path d="M45 45 L145 90"/>
+                        <path d="M45 45 L145 145"/>
+                        <path d="M45 45 L145 200"/>
+                        <path d="M45 45 L145 245"/>
+
+                        <path d="M45 105 L145 35"/>
+                        <path d="M45 105 L145 90"/>
+                        <path d="M45 105 L145 145"/>
+                        <path d="M45 105 L145 200"/>
+                        <path d="M45 105 L145 245"/>
+
+                        <path d="M45 175 L145 35"/>
+                        <path d="M45 175 L145 90"/>
+                        <path d="M45 175 L145 145"/>
+                        <path d="M45 175 L145 200"/>
+                        <path d="M45 175 L145 245"/>
+
+                        <path d="M45 235 L145 35"/>
+                        <path d="M45 235 L145 90"/>
+                        <path d="M45 235 L145 145"/>
+                        <path d="M45 235 L145 200"/>
+                        <path d="M45 235 L145 245"/>
+                    </g>
+
+                    <!-- Hidden layer to output -->
+                    <g class="network-line">
+                        <path d="M145 35 L250 65"/>
+                        <path d="M145 35 L250 140"/>
+                        <path d="M145 35 L250 215"/>
+
+                        <path d="M145 90 L250 65"/>
+                        <path d="M145 90 L250 140"/>
+                        <path d="M145 90 L250 215"/>
+
+                        <path d="M145 145 L250 65"/>
+                        <path d="M145 145 L250 140"/>
+                        <path d="M145 145 L250 215"/>
+
+                        <path d="M145 200 L250 65"/>
+                        <path d="M145 200 L250 140"/>
+                        <path d="M145 200 L250 215"/>
+
+                        <path d="M145 245 L250 65"/>
+                        <path d="M145 245 L250 140"/>
+                        <path d="M145 245 L250 215"/>
+                    </g>
+
+                    <!-- Output connections -->
+                    <g class="network-line-bright">
+                        <path d="M250 65 L335 105"/>
+                        <path d="M250 140 L335 105"/>
+                        <path d="M250 215 L335 105"/>
+                    </g>
+
+                    <!-- Input nodes -->
+                    <g>
+                        <circle class="network-node" cx="45" cy="45" r="8"/>
+                        <circle class="network-node" cx="45" cy="105" r="8"/>
+                        <circle class="network-node-bright network-pulse" cx="45" cy="175" r="8"/>
+                        <circle class="network-node" cx="45" cy="235" r="8"/>
+                    </g>
+
+                    <!-- Hidden nodes -->
+                    <g>
+                        <circle class="network-node" cx="145" cy="35" r="9"/>
+                        <circle class="network-node-bright network-pulse" cx="145" cy="90" r="9"/>
+                        <circle class="network-core" cx="145" cy="145" r="13"/>
+                        <circle class="network-node-bright network-pulse" cx="145" cy="200" r="9"/>
+                        <circle class="network-node" cx="145" cy="245" r="9"/>
+                    </g>
+
+                    <!-- Decision layer -->
+                    <g>
+                        <circle class="network-node-bright network-pulse" cx="250" cy="65" r="10"/>
+                        <circle class="network-core" cx="250" cy="140" r="14"/>
+                        <circle class="network-node-bright network-pulse" cx="250" cy="215" r="10"/>
+                    </g>
+
+                    <!-- Output -->
+                    <circle class="network-core" cx="335" cy="105" r="17"/>
+                    <circle cx="335" cy="105" r="5" fill="#65e5f3"/>
+
+                    <g fill="#9eb9df" font-size="10" font-family="Arial,sans-serif">
+                        <text x="23" y="18">INPUT</text>
+                        <text x="119" y="18">HIDDEN</text>
+                        <text x="231" y="38">FEATURES</text>
+                        <text x="305" y="78">OUTPUT</text>
+                    </g>
+
+                </svg>
+            </div>
+
+            <div class="network-bottom">
+                <span>MODEL <strong>CNN</strong></span>
+                <span>FEATURE LEARNING</span>
+                <span>AI EXPLORATION</span>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- PROJECT OVERVIEW -->
+    <section class="about-section">
+        <div class="about-section-heading">
+            <div class="about-kicker">THE PROJECT</div>
+            <h2>Built to explore AI-powered imaging.</h2>
+            <p>
+                A practical application combining deep-learning
+                classification with a web interface for image upload,
+                result visualization and saved predictions.
+            </p>
+        </div>
+
+        <div class="about-overview">
+            <div class="about-panel about-overview-accent">
+                <span class="about-mini-label">PROJECT OVERVIEW</span>
+                <h3>From MRI image to model output</h3>
+                <p>
+                    The application preprocesses an uploaded brain MRI
+                    and passes it to a trained TensorFlow/Keras model.
+                    It displays the predicted class and estimated model
+                    confidence. Grad-CAM may also provide an approximate
+                    visualization of image regions that influenced
+                    the model's output.
+                </p>
+            </div>
+
+            <div class="about-panel">
+                <span class="about-mini-label">OUR APPROACH</span>
+                <h3>Simple. Visual. Explainable.</h3>
+                <p>
+                    Django manages authentication, image uploads and
+                    prediction history. The interface presents model
+                    outputs in an accessible format, while Grad-CAM
+                    provides additional insight into the model's
+                    responses when supported by the implementation.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- OBJECTIVES -->
+    <section class="about-section">
+        <div class="about-section-heading">
+            <div class="about-kicker">WHAT WE AIM TO DO</div>
+            <h2>Project objectives.</h2>
+            <p>The core functions of this educational prototype.</p>
+        </div>
+
+        <div class="about-objective-grid">
+            <article class="about-objective">
+                <div class="about-check">01</div>
+                <div>
+                    <h3>MRI Image Upload</h3>
+                    <p>Accept and preprocess brain MRI images for model input.</p>
+                </div>
+            </article>
+
+            <article class="about-objective">
+                <div class="about-check">02</div>
+                <div>
+                    <h3>Image Classification</h3>
+                    <p>Classify an image as Normal or Tumor according to the trained model.</p>
+                </div>
+            </article>
+
+            <article class="about-objective">
+                <div class="about-check">03</div>
+                <div>
+                    <h3>Grad-CAM Visualization</h3>
+                    <p>Show an approximate heatmap of image regions influencing the model output, when available.</p>
+                </div>
+            </article>
+
+            <article class="about-objective">
+                <div class="about-check">04</div>
+                <div>
+                    <h3>Prediction History</h3>
+                    <p>Review saved images, predicted classes, confidence scores and timestamps.</p>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <!-- WORKFLOW -->
+    <section class="about-section">
+        <div class="about-section-heading">
+            <div class="about-kicker">HOW IT WORKS</div>
+            <h2>Four steps. One workflow.</h2>
+            <p>Follow the main stages from image upload to result review.</p>
+        </div>
+
+        <div class="about-workflow">
+            <article class="about-step">
+                <div class="about-step-number">STEP 01</div>
+                <h3>Upload</h3>
+                <p>Select a supported brain MRI image from your device.</p>
+            </article>
+
+            <article class="about-step">
+                <div class="about-step-number">STEP 02</div>
+                <h3>Preprocess</h3>
+                <p>Resize and prepare the image to match the model's input format.</p>
+            </article>
+
+            <article class="about-step">
+                <div class="about-step-number">STEP 03</div>
+                <h3>Predict</h3>
+                <p>View the predicted class and estimated model confidence.</p>
+            </article>
+
+            <article class="about-step">
+                <div class="about-step-number">STEP 04</div>
+                <h3>Review</h3>
+                <p>Explore the available visualization and revisit saved prediction records.</p>
+            </article>
+        </div>
+    </section>
+
+    <!-- TECHNOLOGIES -->
+    <section class="about-section">
+        <div class="about-section-heading">
+            <div class="about-kicker">TECH STACK</div>
+            <h2>Technology behind the project.</h2>
+            <p>Tools used to build the model and web application.</p>
+        </div>
+
+        <div class="about-tech-grid">
+            <div class="about-tech">
+                <div class="about-tech-icon">Py</div>
+                <div class="about-tech-name">Python</div>
+            </div>
+
+            <div class="about-tech">
+                <div class="about-tech-icon">Dj</div>
+                <div class="about-tech-name">Django</div>
+            </div>
+
+            <div class="about-tech">
+                <div class="about-tech-icon">TF</div>
+                <div class="about-tech-name">TensorFlow</div>
+            </div>
+
+            <div class="about-tech">
+                <div class="about-tech-icon">K</div>
+                <div class="about-tech-name">Keras</div>
+            </div>
+
+            <div class="about-tech">
+                <div class="about-tech-icon">Np</div>
+                <div class="about-tech-name">NumPy</div>
+            </div>
+
+            <div class="about-tech">
+                <div class="about-tech-icon">Pi</div>
+                <div class="about-tech-name">Pillow</div>
+            </div>
+
+            <div class="about-tech">
+                <div class="about-tech-icon">H</div>
+                <div class="about-tech-name">HTML5</div>
+            </div>
+
+            <div class="about-tech">
+                <div class="about-tech-icon">CSS</div>
+                <div class="about-tech-name">CSS3 &amp; Bootstrap</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- RESPONSIBLE AI -->
+    <section class="about-disclaimer">
+        <div class="about-warning-icon" aria-hidden="true">!</div>
+        <div>
+            <h3>Responsible use of AI</h3>
+            <p>
+                This project is an educational prototype, not a
+                clinically validated diagnostic system. Predictions,
+                confidence scores and Grad-CAM visualizations may be
+                incorrect and cannot confirm the presence, location or
+                boundaries of a tumor. Do not use these results to make
+                treatment decisions. Medical interpretation must be
+                provided by a qualified healthcare professional.
+            </p>
+        </div>
+    </section>
+
+</div>
+</div>
+
+{% endblock %}

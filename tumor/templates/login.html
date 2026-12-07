@@ -1,0 +1,995 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Login | Brain Tumor AI</title>
+
+    <meta name="description"
+          content="Sign in to the Brain Tumor AI educational prototype.">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #070d1b;
+            --panel: rgba(17, 28, 49, 0.88);
+            --border: rgba(157, 185, 239, 0.17);
+            --text: #f3f7ff;
+            --muted: #9baac4;
+            --blue: #85aaff;
+            --cyan: #69e4f2;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            min-height: 100%;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            padding: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+            color: var(--text);
+            background:
+                radial-gradient(
+                    circle at 12% 15%,
+                    rgba(75, 116, 255, 0.20),
+                    transparent 35%
+                ),
+                radial-gradient(
+                    circle at 90% 85%,
+                    rgba(38, 205, 224, 0.13),
+                    transparent 35%
+                ),
+                var(--bg);
+            font-family: "Inter", "Segoe UI", Arial, sans-serif;
+        }
+
+        button,
+        input {
+            font: inherit;
+        }
+
+        /* Main layout */
+
+        .auth-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 1080px;
+            min-height: 630px;
+            display: grid;
+            grid-template-columns: 1fr 0.88fr;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            border-radius: 28px;
+            background: rgba(10, 18, 35, 0.78);
+            box-shadow:
+                0 30px 90px rgba(0, 0, 0, 0.38),
+                0 0 45px rgba(75, 116, 255, 0.07),
+                inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            isolation: isolate;
+        }
+
+        .auth-wrapper::before {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            top: -130px;
+            left: 20%;
+            width: 360px;
+            height: 360px;
+            border-radius: 50%;
+            background: rgba(74, 121, 255, 0.13);
+            filter: blur(90px);
+            pointer-events: none;
+        }
+
+        /* Left visual panel */
+
+        .auth-visual {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 42px;
+            overflow: hidden;
+            border-right: 1px solid rgba(154, 180, 232, 0.12);
+            background: linear-gradient(
+                145deg,
+                rgba(29, 48, 83, 0.55),
+                rgba(8, 16, 32, 0.30)
+            );
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(126, 199, 255, 0.30);
+            border-radius: 14px;
+            color: var(--cyan);
+            background: rgba(65, 132, 255, 0.12);
+            box-shadow: 0 0 25px rgba(69, 151, 255, 0.10);
+        }
+
+        .brand-icon svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        .brand-name {
+            color: #f1f6ff;
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: -0.3px;
+        }
+
+        .brand-caption {
+            margin-top: 3px;
+            color: #9baac4;
+            font-size: 10px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .visual-content {
+            position: relative;
+            z-index: 1;
+            margin-top: 35px;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border: 1px solid rgba(123, 175, 255, 0.25);
+            border-radius: 99px;
+            background: rgba(82, 129, 234, 0.10);
+            color: #b4dcff;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1.3px;
+        }
+
+        .eyebrow-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--cyan);
+            box-shadow: 0 0 12px var(--cyan);
+        }
+
+        .visual-title {
+            margin: 23px 0 15px;
+            max-width: 410px;
+            color: var(--text);
+            font-size: clamp(34px, 4vw, 49px);
+            font-weight: 850;
+            letter-spacing: -1.8px;
+            line-height: 1.12;
+        }
+
+        .gradient-text {
+            background: linear-gradient(
+                100deg,
+                #8caeff,
+                #69e4f2
+            );
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .visual-description {
+            max-width: 395px;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.9;
+        }
+
+        /* Neural network illustration */
+
+        .network-visual {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+            margin: 20px auto 5px;
+            padding: 8px;
+        }
+
+        .network-visual svg {
+            display: block;
+            width: 100%;
+            height: auto;
+            overflow: visible;
+        }
+
+        .network-line {
+            fill: none;
+            stroke: #6fbcff;
+            stroke-width: 1.3;
+            stroke-opacity: 0.38;
+        }
+
+        .network-node {
+            fill: #142a48;
+            stroke: #72dff4;
+            stroke-width: 1.6;
+        }
+
+        .network-node.active {
+            fill: #24496b;
+            stroke: #a4f0ff;
+        }
+
+        .visual-bottom {
+            position: relative;
+            z-index: 1;
+            margin-top: 24px;
+            padding-top: 18px;
+            border-top: 1px solid rgba(159, 180, 220, 0.13);
+            color: #8295b5;
+            font-size: 11px;
+            line-height: 1.8;
+        }
+
+        .visual-bottom strong {
+            color: #b6c9e9;
+        }
+
+        /* Right login area */
+
+        .auth-form-area {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 46px;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 370px;
+        }
+
+        .login-icon {
+            width: 54px;
+            height: 54px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 25px;
+            border: 1px solid rgba(126, 199, 255, 0.30);
+            border-radius: 16px;
+            color: #85dcf5;
+            background: linear-gradient(
+                135deg,
+                rgba(93, 138, 242, 0.20),
+                rgba(54, 195, 222, 0.10)
+            );
+            box-shadow: 0 8px 30px rgba(69, 151, 255, 0.08);
+        }
+
+        .login-icon svg {
+            width: 27px;
+            height: 27px;
+        }
+
+        .login-title {
+            margin: 0 0 9px;
+            color: #f4f7ff;
+            font-size: 32px;
+            font-weight: 800;
+            letter-spacing: -1.1px;
+        }
+
+        .login-subtitle {
+            margin-bottom: 30px;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        .form-label {
+            margin-bottom: 9px;
+            color: #d7e3f7;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .input-shell {
+            position: relative;
+        }
+
+        .field-icon {
+            position: absolute;
+            top: 50%;
+            left: 15px;
+            width: 18px;
+            height: 18px;
+            color: #85aaff;
+            transform: translateY(-50%);
+            pointer-events: none;
+        }
+
+        .auth-input {
+            width: 100%;
+            min-height: 51px;
+            padding: 13px 45px;
+            outline: none;
+            color: #f2f6ff;
+            border: 1px solid rgba(145, 170, 220, 0.23);
+            border-radius: 13px;
+            background: rgba(17, 29, 50, 0.85);
+            font-size: 13px;
+            transition: all 0.25s ease;
+        }
+
+        .auth-input::placeholder {
+            color: #8294b2;
+        }
+
+        .auth-input:focus {
+            border-color: #69c9f4;
+            background: rgba(20, 35, 60, 0.98);
+            box-shadow: 0 0 0 4px rgba(87, 150, 255, 0.12);
+        }
+
+        .password-toggle {
+            position: absolute;
+            top: 50%;
+            right: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 29px;
+            height: 29px;
+            padding: 4px;
+            transform: translateY(-50%);
+            border: 0;
+            border-radius: 8px;
+            color: #91a6c9;
+            background: transparent;
+            cursor: pointer;
+        }
+
+        .password-toggle:hover {
+            color: var(--cyan);
+            background: rgba(114, 169, 255, 0.10);
+        }
+
+        .password-toggle svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .form-group {
+            margin-bottom: 21px;
+        }
+
+        /* Login button */
+
+        .login-btn {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            min-height: 52px;
+            margin-top: 8px;
+            padding: 13px 18px;
+            border: 1px solid rgba(173, 230, 255, 0.35);
+            border-radius: 13px;
+            color: #071426;
+            background: linear-gradient(
+                105deg,
+                #92b4ff 0%,
+                #69c9f4 50%,
+                #65e2f1 100%
+            );
+            box-shadow: 0 9px 28px rgba(78, 147, 255, 0.18);
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 14px 35px rgba(78, 147, 255, 0.30);
+            filter: brightness(1.05);
+        }
+
+        .login-btn:active {
+            transform: translateY(0);
+        }
+
+        .login-btn svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        /* Register link */
+
+        .register-prompt {
+            margin-top: 26px;
+            color: #9eacc4;
+            font-size: 12px;
+            text-align: center;
+        }
+
+        .register-link {
+            margin-left: 4px;
+            color: #80ccff;
+            font-weight: 750;
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+
+        .register-link:hover {
+            color: #69e4f2;
+            text-decoration: underline;
+        }
+
+        .security-note {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 7px;
+            margin-top: 27px;
+            color: #8295b5;
+            font-size: 10px;
+            line-height: 1.7;
+            text-align: center;
+        }
+
+        .security-note svg {
+            flex-shrink: 0;
+            width: 15px;
+            height: 15px;
+            color: #69e4f2;
+        }
+
+        /* Login errors */
+
+        .auth-error {
+            padding: 12px 14px;
+            border: 1px solid rgba(255, 112, 129, 0.28);
+            border-radius: 12px;
+            color: #ffc5ce;
+            background: rgba(170, 38, 64, 0.12);
+            font-size: 12px;
+            line-height: 1.7;
+            overflow-wrap: anywhere;
+        }
+
+        .auth-error ul {
+            margin: 6px 0 0;
+            padding-left: 18px;
+        }
+
+        .auth-error ul:empty {
+            display: none;
+        }
+
+        /* Responsive layout */
+
+        @media (max-width: 850px) {
+            body {
+                padding: 18px;
+            }
+
+            .auth-wrapper {
+                max-width: 540px;
+                grid-template-columns: 1fr;
+            }
+
+            .auth-visual {
+                padding: 30px;
+                border-right: 0;
+                border-bottom: 1px solid rgba(154, 180, 232, 0.12);
+            }
+
+            .visual-content {
+                margin-top: 30px;
+            }
+
+            .visual-title {
+                max-width: 500px;
+                font-size: 39px;
+            }
+
+            .network-visual {
+                max-width: 310px;
+            }
+
+            .visual-bottom {
+                margin-top: 10px;
+            }
+
+            .auth-form-area {
+                padding: 35px 30px 40px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+
+            .auth-wrapper {
+                border-radius: 20px;
+            }
+
+            .auth-visual {
+                padding: 24px 21px;
+            }
+
+            .visual-title {
+                font-size: 34px;
+                letter-spacing: -1.2px;
+            }
+
+            .visual-description {
+                font-size: 12px;
+            }
+
+            .auth-form-area {
+                padding: 31px 22px;
+            }
+
+            .login-title {
+                font-size: 29px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation: none !important;
+                transition: none !important;
+                scroll-behavior: auto !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="auth-wrapper">
+
+    <!-- LEFT PANEL -->
+
+    <section class="auth-visual">
+
+        <div class="brand">
+
+            <div class="brand-icon">
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.7"
+                     aria-hidden="true">
+                    <path d="M12 3v18M3 12h18"/>
+                    <circle cx="12" cy="12" r="8.5"/>
+                    <circle cx="12" cy="12" r="3"/>
+                </svg>
+            </div>
+
+            <div>
+                <div class="brand-name">Brain Tumor AI</div>
+                <div class="brand-caption">Medical Imaging Lab</div>
+            </div>
+
+        </div>
+
+        <div class="visual-content">
+
+            <div class="eyebrow">
+                <span class="eyebrow-dot"></span>
+                AI-POWERED WORKSPACE
+            </div>
+
+            <h1 class="visual-title">
+                Understand images.
+                <span class="gradient-text">Explore AI.</span>
+            </h1>
+
+            <p class="visual-description">
+                Sign in to access your brain MRI classification
+                workspace, view prediction results and explore
+                Grad-CAM visualizations.
+            </p>
+
+            <!-- Decorative neural network -->
+
+            <div class="network-visual">
+
+                <svg viewBox="0 0 380 205"
+                     xmlns="http://www.w3.org/2000/svg"
+                     role="img"
+                     aria-label="Decorative neural network illustration">
+
+                    <defs>
+                        <radialGradient id="nodeGlow">
+                            <stop offset="0%" stop-color="#5bdcf6"
+                                  stop-opacity=".25"/>
+                            <stop offset="100%" stop-color="#5bdcf6"
+                                  stop-opacity="0"/>
+                        </radialGradient>
+                    </defs>
+
+                    <circle cx="190" cy="100" r="86"
+                            fill="url(#nodeGlow)"/>
+
+                    <g class="network-line">
+                        <path d="M35 40 L115 25"/>
+                        <path d="M35 40 L115 75"/>
+                        <path d="M35 40 L115 125"/>
+
+                        <path d="M35 100 L115 25"/>
+                        <path d="M35 100 L115 75"/>
+                        <path d="M35 100 L115 125"/>
+                        <path d="M35 100 L115 175"/>
+
+                        <path d="M35 160 L115 75"/>
+                        <path d="M35 160 L115 125"/>
+                        <path d="M35 160 L115 175"/>
+
+                        <path d="M115 25 L200 45"/>
+                        <path d="M115 25 L200 100"/>
+                        <path d="M115 75 L200 45"/>
+                        <path d="M115 75 L200 100"/>
+                        <path d="M115 75 L200 155"/>
+                        <path d="M115 125 L200 45"/>
+                        <path d="M115 125 L200 100"/>
+                        <path d="M115 125 L200 155"/>
+                        <path d="M115 175 L200 100"/>
+                        <path d="M115 175 L200 155"/>
+
+                        <path d="M200 45 L285 75"/>
+                        <path d="M200 100 L285 75"/>
+                        <path d="M200 100 L285 125"/>
+                        <path d="M200 155 L285 125"/>
+
+                        <path d="M285 75 L344 100"/>
+                        <path d="M285 125 L344 100"/>
+                    </g>
+
+                    <g>
+                        <circle cx="35" cy="40" r="8"
+                                class="network-node"/>
+                        <circle cx="35" cy="100" r="8"
+                                class="network-node active"/>
+                        <circle cx="35" cy="160" r="8"
+                                class="network-node"/>
+                    </g>
+
+                    <g>
+                        <circle cx="115" cy="25" r="7"
+                                class="network-node"/>
+                        <circle cx="115" cy="75" r="7"
+                                class="network-node active"/>
+                        <circle cx="115" cy="125" r="7"
+                                class="network-node active"/>
+                        <circle cx="115" cy="175" r="7"
+                                class="network-node"/>
+                    </g>
+
+                    <g>
+                        <circle cx="200" cy="45" r="8"
+                                class="network-node active"/>
+                        <circle cx="200" cy="100" r="8"
+                                class="network-node active"/>
+                        <circle cx="200" cy="155" r="8"
+                                class="network-node"/>
+                    </g>
+
+                    <g>
+                        <circle cx="285" cy="75" r="7"
+                                class="network-node active"/>
+                        <circle cx="285" cy="125" r="7"
+                                class="network-node"/>
+                    </g>
+
+                    <circle cx="344" cy="100" r="12"
+                            class="network-node active"/>
+
+                    <circle cx="344" cy="100" r="22"
+                            fill="none"
+                            stroke="#69e4f2"
+                            stroke-opacity=".3"/>
+
+                    <g fill="#8fa9cf"
+                       font-size="9"
+                       font-weight="700"
+                       letter-spacing="1">
+                        <text x="13" y="194">INPUT</text>
+                        <text x="100" y="194">FEATURES</text>
+                        <text x="195" y="194">CNN</text>
+                        <text x="317" y="194">OUTPUT</text>
+                    </g>
+
+                </svg>
+
+            </div>
+
+        </div>
+
+        <div class="visual-bottom">
+            <strong>Brain Tumor AI</strong>
+            <br>
+            An educational prototype for exploring medical image
+            classification — not a substitute for professional
+            medical evaluation.
+        </div>
+
+    </section>
+
+    <!-- RIGHT LOGIN PANEL -->
+
+    <section class="auth-form-area">
+
+        <div class="login-card">
+
+            <div class="login-icon">
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.7"
+                     aria-hidden="true">
+                    <rect x="4" y="10" width="16" height="11" rx="3"/>
+                    <path d="M8 10V7a4 4 0 1 1 8 0v3"/>
+                    <circle cx="12" cy="15" r="1.4"/>
+                    <path d="M12 16.5v1.5"/>
+                </svg>
+            </div>
+
+            <h2 class="login-title">Welcome back.</h2>
+
+            <p class="login-subtitle">
+                Sign in to continue to your AI workspace.
+            </p>
+
+            <!-- Django login errors -->
+
+            {% if form.errors %}
+                <div class="auth-error mb-4" role="alert">
+                    <strong>Login unsuccessful.</strong>
+                    Please check your username and password.
+
+                    {% if form.non_field_errors %}
+                        {{ form.non_field_errors }}
+                    {% endif %}
+                </div>
+            {% endif %}
+
+            {% if error %}
+                <div class="auth-error mb-4" role="alert">
+                    {{ error }}
+                </div>
+            {% endif %}
+
+            <!-- Login form -->
+
+            <form method="POST"
+                  action="{% url 'tumor:login' %}{% if request.GET.next %}?next={{ request.GET.next|urlencode }}{% endif %}">
+
+                {% csrf_token %}
+
+                <!-- Username -->
+
+                <div class="form-group">
+
+                    <label for="id_username" class="form-label">
+                        Username
+                    </label>
+
+                    <div class="input-shell">
+
+                        <svg class="field-icon"
+                             viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.7"
+                             aria-hidden="true">
+                            <circle cx="12" cy="8" r="4"/>
+                            <path d="M4 21v-2a8 8 0 0 1 16 0v2"/>
+                        </svg>
+
+                        <input
+                            type="text"
+                            name="username"
+                            id="id_username"
+                            class="auth-input"
+                            placeholder="Enter your username"
+                            autocomplete="username"
+                            autocapitalize="none"
+                            spellcheck="false"
+                            value="{{ form.username.value|default_if_none:'' }}"
+                            required
+                            autofocus
+                        >
+
+                    </div>
+
+                    {% if form.username.errors %}
+                        <div class="auth-error mt-2">
+                            {{ form.username.errors }}
+                        </div>
+                    {% endif %}
+
+                </div>
+
+                <!-- Password -->
+
+                <div class="form-group">
+
+                    <label for="id_password" class="form-label">
+                        Password
+                    </label>
+
+                    <div class="input-shell">
+
+                        <svg class="field-icon"
+                             viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.7"
+                             aria-hidden="true">
+                            <rect x="4" y="10" width="16"
+                                  height="11" rx="3"/>
+                            <path d="M8 10V7a4 4 0 1 1 8 0v3"/>
+                        </svg>
+
+                        <input
+                            type="password"
+                            name="password"
+                            id="id_password"
+                            class="auth-input"
+                            placeholder="Enter your password"
+                            autocomplete="current-password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="password-toggle"
+                            id="togglePassword"
+                            aria-label="Show password"
+                            aria-pressed="false"
+                        >
+                            <svg id="eyeIcon"
+                                 viewBox="0 0 24 24"
+                                 fill="none"
+                                 stroke="currentColor"
+                                 stroke-width="1.7"
+                                 aria-hidden="true">
+                                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+                        </button>
+
+                    </div>
+
+                    {% if form.password.errors %}
+                        <div class="auth-error mt-2">
+                            {{ form.password.errors }}
+                        </div>
+                    {% endif %}
+
+                </div>
+
+                <!-- Submit button -->
+
+                <button type="submit" class="login-btn">
+
+                    <span>Sign In</span>
+
+                    <svg viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         aria-hidden="true">
+                        <path d="M5 12h14"/>
+                        <path d="m12 5 7 7-7 7"/>
+                    </svg>
+
+                </button>
+
+            </form>
+
+            <!-- Registration link -->
+
+            <div class="register-prompt">
+                New to Brain Tumor AI?
+
+                <a href="{% url 'tumor:register' %}"
+                   class="register-link">
+                    Create an account
+                </a>
+            </div>
+
+            <!-- Security note -->
+
+            <div class="security-note">
+
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.7"
+                     aria-hidden="true">
+                    <path d="M12 3 20 6v5c0 5-3.4 8.2-8 10-4.6-1.8-8-5-8-10V6l8-3Z"/>
+                    <path d="m9 12 2 2 4-4"/>
+                </svg>
+
+                <span>
+                    Sign in with your registered account.
+                </span>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</main>
+
+<script>
+    // Show or hide password
+
+    const passwordInput = document.getElementById("id_password");
+    const togglePassword = document.getElementById("togglePassword");
+    const eyeIcon = document.getElementById("eyeIcon");
+
+    togglePassword.addEventListener("click", function () {
+        const isPassword = passwordInput.type === "password";
+
+        passwordInput.type = isPassword ? "text" : "password";
+
+        togglePassword.setAttribute(
+            "aria-label",
+            isPassword ? "Hide password" : "Show password"
+        );
+
+        togglePassword.setAttribute(
+            "aria-pressed",
+            String(isPassword)
+        );
+
+        eyeIcon.innerHTML = isPassword
+            ? '<path d="M3 3 21 21"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.5 0 10 7 10 7a15 15 0 0 1-3.1 3.9"/><path d="M6.2 6.2C3.5 8 2 12 2 12s3.5 7 10 7a10.3 10.3 0 0 0 4-.8"/>'
+            : '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>';
+    });
+</script>
+
+</body>
+</html>

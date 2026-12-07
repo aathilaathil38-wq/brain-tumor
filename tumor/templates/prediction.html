@@ -1,0 +1,831 @@
+
+
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Brain MRI Prediction | Brain Tumor AI{% endblock %}
+
+{% block content %}
+
+<style>
+    .bt-prediction {
+        --bg: #080f20;
+        --panel: #111c32;
+        --panel-light: #17243c;
+        --blue: #76a5ff;
+        --cyan: #65e5f3;
+        --text: #f2f6ff;
+        --muted: #a5b4cf;
+        --border: rgba(118, 165, 255, .18);
+        --danger: #ff5874;
+        --success: #4ce0b3;
+
+        min-height: 100vh;
+        padding: 35px 0 50px;
+        color: var(--text);
+        font-family: Inter, "Segoe UI", Arial, sans-serif;
+        background:
+            radial-gradient(circle at 10% 0%, #172e50 0, transparent 32%),
+            radial-gradient(circle at 100% 20%, #123441 0, transparent 28%),
+            var(--bg);
+    }
+
+    .bt-prediction *,
+    .bt-prediction *::before,
+    .bt-prediction *::after {
+        box-sizing: border-box;
+    }
+
+    .bt-prediction a {
+        color: inherit;
+        text-decoration: none;
+    }
+
+    .bt-prediction .page {
+        width: min(1120px, 92%);
+        margin: 0 auto;
+    }
+
+    .bt-prediction .heading {
+        text-align: center;
+        margin-bottom: 32px;
+    }
+
+    .bt-prediction .eyebrow {
+        display: inline-block;
+        padding: 8px 13px;
+        border: 1px solid rgba(101, 229, 243, .25);
+        background: rgba(101, 229, 243, .07);
+        color: var(--cyan);
+        border-radius: 30px;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        margin-bottom: 17px;
+    }
+
+    .bt-prediction h1 {
+        color: var(--text);
+        font-size: clamp(30px, 5vw, 48px);
+        letter-spacing: -1.6px;
+        line-height: 1.15;
+        margin: 0 0 13px;
+    }
+
+    .bt-prediction h1 span {
+        color: var(--cyan);
+    }
+
+    .bt-prediction .heading p {
+        color: var(--muted);
+        line-height: 1.8;
+        max-width: 650px;
+        margin: auto;
+    }
+
+    .bt-prediction .layout {
+        display: grid;
+        grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+        gap: 24px;
+        align-items: start;
+    }
+
+    .bt-prediction .card {
+        background: linear-gradient(
+            145deg,
+            rgba(23, 36, 60, .96),
+            rgba(13, 24, 43, .98)
+        );
+        border: 1px solid var(--border);
+        border-radius: 23px;
+        padding: 26px;
+        box-shadow: 0 18px 55px rgba(0, 0, 0, .20);
+        min-width: 0;
+    }
+
+    .bt-prediction .card h2 {
+        color: var(--text);
+        font-size: 19px;
+        margin: 0 0 8px;
+    }
+
+    .bt-prediction .subtext {
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.7;
+        margin-bottom: 22px;
+    }
+
+    /* Upload box */
+
+    .bt-prediction .upload-box {
+        width: 100%;
+        min-height: 220px;
+        border: 2px dashed rgba(101, 229, 243, .42);
+        border-radius: 17px;
+        background: rgba(101, 229, 243, .035);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: .25s ease;
+    }
+
+    .bt-prediction .upload-box:hover,
+    .bt-prediction .upload-box.dragging {
+        border-color: var(--cyan);
+        background: rgba(101, 229, 243, .09);
+        transform: translateY(-2px);
+    }
+
+    .bt-prediction .upload-label {
+        width: 100%;
+        min-height: 220px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+    }
+
+    .bt-prediction .plus-symbol {
+        font-size: 65px;
+        font-weight: 300;
+        color: var(--cyan);
+        line-height: 1;
+        transition: .25s ease;
+    }
+
+    .bt-prediction .upload-box:hover .plus-symbol {
+        color: #fff;
+        transform: scale(1.1);
+    }
+
+    .bt-prediction #imageInput {
+        display: none;
+    }
+
+    /* Preview */
+
+    .bt-prediction .preview-wrap {
+        display: none;
+        margin-top: 20px;
+    }
+
+    .bt-prediction .preview-wrap.show {
+        display: block;
+    }
+
+    .bt-prediction .preview-title {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 10px;
+        font-size: 13px;
+    }
+
+    .bt-prediction .preview-title button {
+        color: var(--cyan);
+        border: 0;
+        background: transparent;
+        cursor: pointer;
+        font-size: 12px;
+    }
+
+    .bt-prediction .image-frame {
+        background: #060b15;
+        border: 1px solid var(--border);
+        border-radius: 15px;
+        padding: 10px;
+        text-align: center;
+        overflow: hidden;
+    }
+
+    .bt-prediction .image-frame img {
+        display: block;
+        width: 100%;
+        max-height: 340px;
+        object-fit: contain;
+        border-radius: 9px;
+    }
+
+    .bt-prediction .file-name {
+        color: var(--muted);
+        font-size: 12px;
+        margin-top: 10px;
+        overflow-wrap: anywhere;
+    }
+
+    /* Analyze button */
+
+    .bt-prediction .btn {
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+        border: 0;
+        border-radius: 13px;
+        padding: 15px 18px;
+        background: linear-gradient(100deg, #65e5f3, #76a5ff);
+        color: #071426;
+        font-size: 14px;
+        font-weight: 800;
+        cursor: pointer;
+        margin-top: 21px;
+        transition: .25s ease;
+    }
+
+    .bt-prediction .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 28px rgba(101, 229, 243, .17);
+    }
+
+    .bt-prediction .btn:disabled {
+        opacity: .65;
+        cursor: wait;
+        transform: none;
+    }
+
+    .bt-prediction .security-note {
+        margin-top: 15px;
+        color: var(--muted);
+        font-size: 11px;
+        text-align: center;
+        line-height: 1.7;
+    }
+
+    /* Result */
+
+    .bt-prediction .result-card {
+        min-height: 280px;
+    }
+
+    .bt-prediction .empty-state {
+        min-height: 230px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        color: var(--muted);
+        padding: 20px;
+    }
+
+    .bt-prediction .empty-icon {
+        font-size: 40px;
+        margin-bottom: 16px;
+        filter: drop-shadow(0 0 16px rgba(101, 229, 243, .22));
+    }
+
+    .bt-prediction .empty-state strong {
+        color: var(--text);
+        margin-bottom: 9px;
+    }
+
+    .bt-prediction .empty-state p {
+        font-size: 13px;
+        line-height: 1.8;
+        max-width: 300px;
+    }
+
+    .bt-prediction .result-label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+        color: var(--muted);
+        margin-bottom: 14px;
+    }
+
+    .bt-prediction .result-label::before {
+        content: "";
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--cyan);
+        box-shadow: 0 0 12px var(--cyan);
+    }
+
+    .bt-prediction .result-name {
+        font-size: clamp(27px, 4vw, 38px);
+        font-weight: 850;
+        letter-spacing: -.7px;
+        overflow-wrap: anywhere;
+    }
+
+    .bt-prediction .result-name.tumor {
+        color: var(--danger);
+    }
+
+    .bt-prediction .result-name.normal {
+        color: var(--success);
+    }
+
+    .bt-prediction .result-description {
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.8;
+        margin-top: 10px;
+    }
+
+    /* Confidence */
+
+    .bt-prediction .confidence-area {
+        margin-top: 23px;
+        padding: 17px;
+        background: rgba(4, 10, 22, .45);
+        border: 1px solid var(--border);
+        border-radius: 15px;
+    }
+
+    .bt-prediction .confidence-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 13px;
+        margin-bottom: 12px;
+    }
+
+    .bt-prediction .confidence-row span:first-child {
+        color: var(--muted);
+    }
+
+    .bt-prediction .confidence-row strong {
+        color: var(--cyan);
+    }
+
+    .bt-prediction .progress {
+        height: 7px;
+        border-radius: 20px;
+        overflow: hidden;
+        background: #26334b;
+    }
+
+    .bt-prediction .progress-fill {
+        height: 100%;
+        max-width: 100%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, #65e5f3, #76a5ff);
+    }
+
+    /* Visualizations */
+
+    .bt-prediction .visualization {
+        margin-top: 24px;
+    }
+
+    .bt-prediction .visualization h3 {
+        color: var(--text);
+        font-size: 15px;
+        margin: 0 0 7px;
+    }
+
+    .bt-prediction .visualization p {
+        font-size: 12px;
+        color: var(--muted);
+        line-height: 1.7;
+        margin-bottom: 13px;
+    }
+
+    .bt-prediction .visualization img {
+        display: block;
+        width: 100%;
+        max-height: 440px;
+        object-fit: contain;
+        background: #060b15;
+        border: 1px solid var(--border);
+        border-radius: 15px;
+        padding: 8px;
+    }
+
+    .bt-prediction .image-caption {
+        font-size: 11px;
+        color: var(--muted);
+        text-align: center;
+        margin-top: 9px;
+    }
+
+    /* Messages */
+
+    .bt-prediction .message {
+        padding: 14px 16px;
+        border-radius: 12px;
+        margin-bottom: 16px;
+        font-size: 13px;
+        line-height: 1.7;
+        overflow-wrap: anywhere;
+    }
+
+    .bt-prediction .error-message {
+        color: #ffdce3;
+        background: rgba(255, 88, 116, .09);
+        border: 1px solid rgba(255, 88, 116, .3);
+    }
+
+    .bt-prediction .info-message {
+        color: #dcecff;
+        background: rgba(118, 165, 255, .08);
+        border: 1px solid var(--border);
+    }
+
+    /* Disclaimer */
+
+    .bt-prediction .disclaimer {
+        margin-top: 24px;
+        padding: 17px 20px;
+        background: rgba(255, 255, 255, .025);
+        border: 1px solid var(--border);
+        border-radius: 15px;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.8;
+    }
+
+    .bt-prediction .disclaimer strong {
+        color: var(--cyan);
+    }
+
+    .bt-prediction .footer {
+        text-align: center;
+        color: #7889a6;
+        font-size: 11px;
+        padding: 24px 15px 0;
+    }
+
+    @media (max-width: 780px) {
+        .bt-prediction .layout {
+            grid-template-columns: 1fr;
+        }
+
+        .bt-prediction {
+            padding-top: 25px;
+        }
+
+        .bt-prediction .card {
+            padding: 21px;
+        }
+    }
+</style>
+
+<div class="bt-prediction">
+
+    <main class="page">
+
+        <section class="heading">
+            <div class="eyebrow">AI-powered MRI analysis</div>
+
+            <h1>Brain MRI <span>Prediction</span></h1>
+
+            <p>
+                Upload your MRI image to view the model's prediction
+                and, when available, its Grad-CAM activation visualization.
+            </p>
+        </section>
+
+        <div class="layout">
+
+            <!-- MRI UPLOAD CARD -->
+
+            <section class="card">
+
+                <h2>Upload MRI Image</h2>
+
+                {% if error %}
+                    <div class="message error-message">
+                        {{ error }}
+                    </div>
+                {% endif %}
+
+                <form
+                    method="POST"
+                    enctype="multipart/form-data"
+                    id="predictionForm"
+                >
+                    {% csrf_token %}
+
+                    <div class="upload-box" id="dropzone">
+                        <label for="imageInput" class="upload-label">
+                            <span class="plus-symbol">+</span>
+                        </label>
+                    </div>
+
+                    <input
+                        type="file"
+                        id="imageInput"
+                        name="image"
+                        accept=".jpg,.jpeg,.png,.bmp,image/jpeg,image/png,image/bmp"
+                        hidden
+                        required
+                    >
+
+                    <div class="preview-wrap" id="previewWrap">
+
+                        <div class="preview-title">
+                            <span>Original MRI Preview</span>
+
+                            <button type="button" id="clearButton">
+                                Remove image
+                            </button>
+                        </div>
+
+                        <div class="image-frame">
+                            <img
+                                id="imagePreview"
+                                alt="Original MRI preview"
+                            >
+                        </div>
+
+                        <div class="file-name" id="fileName"></div>
+
+                    </div>
+
+                    <button
+                        type="submit"
+                        class="btn"
+                        id="submitButton"
+                    >
+                        <span>✦</span>
+                        <span id="buttonText">Analyze MRI Image</span>
+                    </button>
+
+                    <p class="security-note">
+                        Supported formats: JPG, JPEG, PNG and BMP.
+                        Maximum file size: 10 MB.
+                    </p>
+
+                </form>
+
+            </section>
+
+            <!-- PREDICTION RESULT CARD -->
+
+            <section class="card result-card">
+
+                <h2>Prediction Result</h2>
+
+                <p class="subtext">
+                    Your classification and model confidence will appear here.
+                </p>
+
+                {% if prediction or result %}
+
+                    <div class="result-label">
+                        Analysis complete
+                    </div>
+
+                    <div class="result-name {% if prediction == 'Tumor' or result == 'Tumor' %}tumor{% else %}normal{% endif %}">
+                        {{ prediction|default:result }}
+                    </div>
+
+                    {% if prediction == "Tumor" or result == "Tumor" %}
+
+                        <p class="result-description">
+                            The model classified this MRI as Tumor.
+                            Review the Grad-CAM visualization below if available.
+                        </p>
+
+                    {% else %}
+
+                        <p class="result-description">
+                            The model classified this MRI as Normal.
+                            This result does not rule out a medical condition.
+                        </p>
+
+                    {% endif %}
+
+                    <div class="confidence-area">
+
+                        <div class="confidence-row">
+                            <span>Model confidence</span>
+                            <strong>{{ confidence }}%</strong>
+                        </div>
+
+                        <div class="progress">
+                            <div
+                                class="progress-fill"
+                                style="width: {% if confidence > 100 %}100{% elif confidence < 0 %}0{% else %}{{ confidence|default:0 }}{% endif %}%;"
+                            ></div>
+                        </div>
+
+                    </div>
+
+                    {% if uploaded_image_url or uploaded_image %}
+
+                        <div class="visualization">
+
+                            <h3>Original MRI Image</h3>
+
+                            <p>
+                                Your uploaded image, before Grad-CAM visualization.
+                            </p>
+
+                            <img
+                                src="{{ uploaded_image_url|default:uploaded_image }}"
+                                alt="Original uploaded brain MRI"
+                            >
+
+                        </div>
+
+                    {% endif %}
+
+                    {% if gradcam_image_url %}
+
+                        <div class="visualization">
+
+                            <h3>Grad-CAM Highlight</h3>
+
+                            <p>
+                                The activation map shows areas emphasized
+                                by the model. It does not confirm tumor
+                                boundaries or location.
+                            </p>
+
+                            <img
+                                src="{{ gradcam_image_url }}"
+                                alt="Brain MRI Grad-CAM activation visualization"
+                            >
+
+                            <div class="image-caption">
+                                AI attention visualization · Not a medical diagnosis
+                            </div>
+
+                        </div>
+
+                    {% elif prediction == "Tumor" or result == "Tumor" %}
+
+                        {% if localization_error %}
+
+                            <div class="message info-message">
+                                {{ localization_error }}
+                            </div>
+
+                        {% endif %}
+
+                    {% endif %}
+
+                {% else %}
+
+                    <div class="empty-state">
+
+                        <div class="empty-icon">⌁</div>
+
+                        <strong>Ready to analyze</strong>
+
+                        <p>
+                            Upload an MRI image and click Analyze.
+                            Your prediction will appear in this panel.
+                        </p>
+
+                    </div>
+
+                {% endif %}
+
+            </section>
+
+        </div>
+
+        <section class="disclaimer">
+            <strong>Medical disclaimer:</strong>
+            This project is an educational AI prototype. Grad-CAM highlights
+            model activation and does not prove the location or boundaries
+            of a tumor. Predictions should not be used as a substitute for
+            assessment by a qualified medical professional.
+        </section>
+
+        <footer class="footer">
+            BrainTumor.AI · Intelligent MRI Classification · 2026
+        </footer>
+
+    </main>
+
+</div>
+
+<script>
+(function () {
+    const root = document.querySelector(".bt-prediction");
+
+    if (!root) return;
+
+    const input = root.querySelector("#imageInput");
+    const dropzone = root.querySelector("#dropzone");
+    const previewWrap = root.querySelector("#previewWrap");
+    const preview = root.querySelector("#imagePreview");
+    const fileName = root.querySelector("#fileName");
+    const clearButton = root.querySelector("#clearButton");
+    const form = root.querySelector("#predictionForm");
+    const submitButton = root.querySelector("#submitButton");
+    const buttonText = root.querySelector("#buttonText");
+
+    let previewUrl = null;
+
+    function showPreview(file) {
+        if (!file) return;
+
+        const allowedTypes = [
+            "image/jpeg",
+            "image/png",
+            "image/bmp"
+        ];
+
+        if (!allowedTypes.includes(file.type)) {
+            alert("Please select a JPG, PNG or BMP image.");
+            input.value = "";
+            return;
+        }
+
+        if (file.size > 10 * 1024 * 1024) {
+            alert("Image size must be below 10 MB.");
+            input.value = "";
+            return;
+        }
+
+        if (previewUrl) {
+            URL.revokeObjectURL(previewUrl);
+        }
+
+        previewUrl = URL.createObjectURL(file);
+        preview.src = previewUrl;
+        fileName.textContent = file.name;
+        previewWrap.classList.add("show");
+    }
+
+    input.addEventListener("change", function () {
+        showPreview(this.files[0]);
+    });
+
+    clearButton.addEventListener("click", function () {
+        input.value = "";
+        preview.removeAttribute("src");
+        fileName.textContent = "";
+        previewWrap.classList.remove("show");
+
+        if (previewUrl) {
+            URL.revokeObjectURL(previewUrl);
+            previewUrl = null;
+        }
+
+        submitButton.disabled = false;
+        buttonText.textContent = "Analyze MRI Image";
+    });
+
+    ["dragenter", "dragover"].forEach(function (eventName) {
+        dropzone.addEventListener(eventName, function (event) {
+            event.preventDefault();
+            dropzone.classList.add("dragging");
+        });
+    });
+
+    ["dragleave", "drop"].forEach(function (eventName) {
+        dropzone.addEventListener(eventName, function (event) {
+            event.preventDefault();
+            dropzone.classList.remove("dragging");
+        });
+    });
+
+    dropzone.addEventListener("drop", function (event) {
+        const files = event.dataTransfer.files;
+
+        if (!files.length) return;
+
+        const file = files[0];
+
+        if (!file.type.startsWith("image/")) {
+            alert("Please drop a valid MRI image.");
+            return;
+        }
+
+        try {
+            const transfer = new DataTransfer();
+            transfer.items.add(file);
+            input.files = transfer.files;
+            showPreview(file);
+        } catch (error) {
+            alert("Please click the + symbol to select your MRI image.");
+        }
+    });
+
+    form.addEventListener("submit", function (event) {
+        if (!input.files.length) {
+            event.preventDefault();
+            alert("Please upload an MRI image first.");
+            return;
+        }
+
+        if (input.files[0].size > 10 * 1024 * 1024) {
+            event.preventDefault();
+            alert("Image size must be below 10 MB.");
+            return;
+        }
+
+        submitButton.disabled = true;
+        buttonText.textContent = "Analyzing MRI...";
+    });
+})();
+</script>
+
+{% endblock %}

@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}Brain Tumor AI{% endblock %}</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #070d1b;
+            --panel: rgba(17, 28, 49, 0.88);
+            --border: rgba(157, 185, 239, 0.17);
+            --text: #f3f7ff;
+            --muted: #9baac4;
+            --blue: #85aaff;
+            --cyan: #69e4f2;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            min-height: 100%;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            font-family: 'Inter', sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(
+                    circle at 10% 5%,
+                    rgba(79, 115, 205, 0.13),
+                    transparent 30%
+                ),
+                radial-gradient(
+                    circle at 90% 45%,
+                    rgba(64, 204, 222, 0.07),
+                    transparent 28%
+                ),
+                var(--bg);
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        /* NAVBAR */
+
+        .main-navbar {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            padding: 15px 0;
+            background: rgba(7, 13, 27, 0.88);
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+        }
+
+        .navbar-container {
+            max-width: 1320px;
+        }
+
+        .brand-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--text) !important;
+            font-size: 1.12rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .brand-icon {
+            display: grid;
+            place-items: center;
+            width: 43px;
+            height: 43px;
+            border-radius: 14px;
+            color: #07111f;
+            background: linear-gradient(135deg, var(--blue), var(--cyan));
+            box-shadow: 0 5px 22px rgba(105, 228, 242, 0.15);
+        }
+
+        .brand-icon svg {
+            width: 25px;
+            height: 25px;
+        }
+
+        .brand-name {
+            display: block;
+            line-height: 1.3;
+        }
+
+        .brand-caption {
+            display: block;
+            margin-top: 3px;
+            color: var(--muted);
+            font-size: 0.66rem;
+            font-weight: 500;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .navbar-toggler {
+            border: 1px solid var(--border) !important;
+            border-radius: 10px;
+            padding: 8px 10px;
+            box-shadow: none !important;
+        }
+
+        .navbar-toggler-icon {
+            width: 1.2em;
+            height: 1.2em;
+        }
+
+        .navbar-nav {
+            align-items: center;
+            gap: 5px;
+        }
+
+        .main-navbar .nav-link {
+            position: relative;
+            padding: 10px 13px !important;
+            border-radius: 10px;
+            color: var(--muted) !important;
+            font-size: 0.87rem;
+            font-weight: 600;
+            transition: color 0.25s ease, background 0.25s ease;
+        }
+
+        .main-navbar .nav-link:hover,
+        .main-navbar .nav-link:focus {
+            color: var(--text) !important;
+            background: rgba(133, 170, 255, 0.09);
+        }
+
+        .main-navbar .nav-link::after {
+            content: "";
+            position: absolute;
+            bottom: 4px;
+            left: 13px;
+            width: 0;
+            height: 2px;
+            border-radius: 2px;
+            background: linear-gradient(90deg, var(--blue), var(--cyan));
+            transition: width 0.25s ease;
+        }
+
+        .main-navbar .nav-link:hover::after {
+            width: calc(100% - 26px);
+        }
+
+        .navbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-left: 8px;
+        }
+
+        .nav-login-btn,
+        .nav-register-btn,
+        .nav-logout-btn {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: 7px;
+            padding: 10px 16px;
+            border-radius: 11px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            white-space: nowrap;
+            transition: transform 0.25s ease, background 0.25s ease;
+        }
+
+        .nav-login-btn {
+            color: var(--text);
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.025);
+        }
+
+        .nav-login-btn:hover {
+            color: var(--cyan);
+            border-color: rgba(105, 228, 242, 0.35);
+            background: rgba(105, 228, 242, 0.06);
+        }
+
+        .nav-register-btn {
+            color: #07111f;
+            border: 1px solid transparent;
+            background: linear-gradient(110deg, var(--blue), var(--cyan));
+            box-shadow: 0 5px 20px rgba(105, 228, 242, 0.10);
+        }
+
+        .nav-register-btn:hover {
+            color: #07111f;
+            transform: translateY(-2px);
+        }
+
+        .nav-logout-btn {
+            color: var(--text);
+            border: 1px solid rgba(255, 130, 150, 0.24);
+            background: rgba(255, 130, 150, 0.06);
+        }
+
+        .nav-logout-btn:hover {
+            color: #ff9aaa;
+            background: rgba(255, 130, 150, 0.12);
+        }
+
+        /* PAGE CONTENT */
+
+        .main-content {
+            position: relative;
+            z-index: 1;
+            flex: 1;
+            width: 100%;
+            padding-top: 32px;
+            padding-bottom: 48px;
+        }
+
+        .alert {
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            font-size: 0.9rem;
+        }
+
+        .alert-info {
+            color: var(--text);
+            background: rgba(105, 228, 242, 0.08);
+            border-color: rgba(105, 228, 242, 0.18);
+        }
+
+        /* GLOBAL CARD STYLING */
+
+        .page-card {
+            padding: 28px;
+            color: var(--text);
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.18);
+            backdrop-filter: blur(16px);
+        }
+
+        .page-card h1,
+        .page-card h2,
+        .page-card h3,
+        .page-card h4,
+        .page-card h5 {
+            color: var(--text);
+        }
+
+        /* BOOTSTRAP TABLES */
+
+        .table-responsive {
+            border: 1px solid var(--border);
+            border-radius: 15px;
+        }
+
+        .table {
+            --bs-table-color: var(--text);
+            --bs-table-bg: transparent;
+            --bs-table-border-color: var(--border);
+            --bs-table-hover-color: var(--text);
+            --bs-table-hover-bg: rgba(133, 170, 255, 0.045);
+            margin-bottom: 0;
+        }
+
+        .table thead th {
+            color: var(--muted);
+            background: rgba(133, 170, 255, 0.08);
+            border-bottom-color: var(--border);
+            padding: 16px;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+        }
+
+        .table tbody td {
+            padding: 15px 16px;
+        }
+
+        .table-dark {
+            --bs-table-color: var(--text);
+            --bs-table-bg: rgba(133, 170, 255, 0.08);
+            --bs-table-border-color: var(--border);
+        }
+
+        /* BUTTONS */
+
+        .btn-primary {
+            color: #07111f;
+            background: linear-gradient(110deg, var(--blue), var(--cyan));
+            border: none;
+            border-radius: 11px;
+            font-weight: 700;
+            padding: 11px 18px;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .btn-primary:hover,
+        .btn-primary:focus {
+            color: #07111f;
+            background: linear-gradient(110deg, var(--cyan), var(--blue));
+            transform: translateY(-2px);
+            box-shadow: 0 8px 22px rgba(105, 228, 242, 0.15);
+        }
+
+        .btn-outline-light {
+            border-color: var(--border);
+            border-radius: 10px;
+        }
+
+        /* FOOTER */
+
+        .main-footer {
+            position: relative;
+            padding: 24px 15px;
+            background: rgba(7, 13, 27, 0.85);
+            border-top: 1px solid var(--border);
+        }
+
+        .footer-inner {
+            max-width: 1320px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .footer-brand {
+            color: var(--text);
+            font-size: 0.88rem;
+            font-weight: 700;
+        }
+
+        .footer-description {
+            margin-top: 5px;
+            color: var(--muted);
+            font-size: 0.76rem;
+        }
+
+        .footer-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--muted);
+            font-size: 0.77rem;
+        }
+
+        .footer-status-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--cyan);
+            box-shadow: 0 0 10px rgba(105, 228, 242, 0.5);
+        }
+
+        @media (max-width: 991.98px) {
+            .navbar-nav {
+                align-items: stretch;
+                padding-top: 15px;
+                gap: 3px;
+            }
+
+            .main-navbar .nav-link {
+                padding: 11px 13px !important;
+            }
+
+            .main-navbar .nav-link::after {
+                display: none;
+            }
+
+            .navbar-actions {
+                margin: 12px 0 5px;
+                padding: 0 12px;
+            }
+
+            .main-content {
+                padding-top: 24px;
+            }
+        }
+
+        @media (max-width: 575.98px) {
+            .main-navbar {
+                padding: 11px 0;
+            }
+
+            .brand-icon {
+                width: 39px;
+                height: 39px;
+                border-radius: 12px;
+            }
+
+            .brand-link {
+                font-size: 1rem;
+            }
+
+            .page-card {
+                padding: 18px;
+                border-radius: 17px;
+            }
+
+            .footer-inner {
+                justify-content: center;
+                text-align: center;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                transition: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar navbar-expand-lg main-navbar">
+    <div class="container navbar-container">
+
+        <a class="navbar-brand brand-link"
+           href="{% url 'tumor:home' %}">
+
+            <span class="brand-icon">
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
+                    <path d="M12 3a4 4 0 0 0-4 4 4 4 0 0 0-3 6 4 4 0 0 0 3 6 4 4 0 0 0 4 2"></path>
+                    <path d="M12 3a4 4 0 0 1 4 4 4 4 0 0 1 3 6 4 4 0 0 1-3 6 4 4 0 0 1-4 2"></path>
+                    <path d="M12 3v18"></path>
+                    <path d="M8 7c2 0 3 1 4 3"></path>
+                    <path d="M16 7c-2 0-3 1-4 3"></path>
+                    <path d="M7 13c2 0 4 1 5 3"></path>
+                    <path d="M17 13c-2 0-4 1-5 3"></path>
+                </svg>
+            </span>
+
+            <span class="brand-name">
+                Brain Tumor AI
+                <span class="brand-caption">Intelligent MRI Analysis</span>
+            </span>
+        </a>
+
+        <button class="navbar-toggler"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#mainNavbar"
+                aria-controls="mainNavbar"
+                aria-expanded="false"
+                aria-label="Toggle navigation">
+
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="mainNavbar">
+
+            <div class="navbar-nav ms-auto">
+
+                <a class="nav-link"
+                   href="{% url 'tumor:home' %}">
+                    Home
+                </a>
+
+                <a class="nav-link"
+                   href="{% url 'tumor:about' %}">
+                    About
+                </a>
+
+                {% if user.is_authenticated %}
+
+                    <a class="nav-link"
+                       href="{% url 'tumor:prediction' %}">
+                        Prediction
+                    </a>
+
+                    <a class="nav-link"
+                       href="{% url 'tumor:history' %}">
+                        History
+                    </a>
+
+                    <div class="navbar-actions">
+                        <form method="post"
+                              action="{% url 'tumor:logout' %}">
+                            {% csrf_token %}
+
+                            <button class="nav-logout-btn"
+                                    type="submit">
+                                Logout
+                                <span aria-hidden="true">↗</span>
+                            </button>
+                        </form>
+                    </div>
+
+                {% else %}
+
+                    <div class="navbar-actions">
+                        <a class="nav-login-btn"
+                           href="{% url 'tumor:login' %}">
+                            Login
+                        </a>
+
+                        <a class="nav-register-btn"
+                           href="{% url 'tumor:register' %}">
+                            Get Started
+                            <span aria-hidden="true">→</span>
+                        </a>
+                    </div>
+
+                {% endif %}
+
+            </div>
+        </div>
+    </div>
+</nav>
+
+<main class="main-content container">
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-info alert-dismissible fade show mb-4"
+                 role="alert">
+                {{ message }}
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert"
+                        aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    {% block content %}
+    {% endblock %}
+
+</main>
+
+<footer class="main-footer">
+    <div class="footer-inner">
+
+        <div>
+            <div class="footer-brand">
+                Brain Tumor AI
+            </div>
+
+            <div class="footer-description">
+                Academic Prototype · AI-Assisted MRI Analysis
+            </div>
+        </div>
+
+        <div class="footer-status">
+            <span class="footer-status-dot"></span>
+            Designed for intelligent image analysis
+        </div>
+
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

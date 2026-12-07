@@ -1,0 +1,564 @@
+{% extends "base.html" %}
+
+{% block title %}Prediction History | Brain Tumor AI{% endblock %}
+
+{% block content %}
+
+<style>
+    :root {
+        --history-bg: #070d1b;
+        --history-panel: rgba(17, 28, 49, 0.88);
+        --history-border: rgba(157, 185, 239, 0.17);
+        --history-text: #f3f7ff;
+        --history-muted: #9baac4;
+        --history-blue: #85aaff;
+        --history-cyan: #69e4f2;
+    }
+
+    .history-page {
+        position: relative;
+        min-height: 75vh;
+        padding: 35px 20px 55px;
+        color: var(--history-text);
+        overflow: hidden;
+        isolation: isolate;
+    }
+
+    .history-page::before,
+    .history-page::after {
+        content: "";
+        position: absolute;
+        width: 280px;
+        height: 280px;
+        border-radius: 50%;
+        filter: blur(90px);
+        opacity: 0.14;
+        z-index: -1;
+        pointer-events: none;
+    }
+
+    .history-page::before {
+        top: 20px;
+        left: -100px;
+        background: var(--history-blue);
+    }
+
+    .history-page::after {
+        right: -90px;
+        bottom: 10px;
+        background: var(--history-cyan);
+    }
+
+    .history-container {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .history-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+        flex-wrap: wrap;
+        margin-bottom: 28px;
+    }
+
+    .history-eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        color: var(--history-cyan);
+        background: rgba(105, 228, 242, 0.08);
+        border: 1px solid rgba(105, 228, 242, 0.18);
+        border-radius: 30px;
+        padding: 7px 13px;
+        font-size: 0.76rem;
+        font-weight: 700;
+        letter-spacing: 1.4px;
+        text-transform: uppercase;
+        margin-bottom: 15px;
+    }
+
+    .history-eyebrow span {
+        width: 7px;
+        height: 7px;
+        background: var(--history-cyan);
+        border-radius: 50%;
+        box-shadow: 0 0 12px var(--history-cyan);
+    }
+
+    .history-title {
+        font-size: clamp(1.8rem, 4vw, 2.7rem);
+        font-weight: 800;
+        letter-spacing: -1.2px;
+        line-height: 1.2;
+        margin: 0 0 10px;
+        color: var(--history-text);
+    }
+
+    .history-title .gradient-text {
+        background: linear-gradient(
+            100deg,
+            var(--history-blue),
+            var(--history-cyan)
+        );
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .history-subtitle {
+        color: var(--history-muted);
+        font-size: 0.96rem;
+        line-height: 1.7;
+        margin: 0;
+        max-width: 570px;
+    }
+
+    .history-count {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 13px 17px;
+        background: var(--history-panel);
+        border: 1px solid var(--history-border);
+        border-radius: 15px;
+        color: var(--history-text);
+        font-size: 0.9rem;
+        font-weight: 600;
+        backdrop-filter: blur(16px);
+    }
+
+    .history-count-icon {
+        display: grid;
+        place-items: center;
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
+        background: rgba(133, 170, 255, 0.13);
+        color: var(--history-blue);
+        font-size: 1.2rem;
+    }
+
+    .history-card {
+        background: var(--history-panel);
+        border: 1px solid var(--history-border);
+        border-radius: 24px;
+        padding: 25px;
+        box-shadow: 0 22px 65px rgba(0, 0, 0, 0.22);
+        backdrop-filter: blur(18px);
+        overflow: hidden;
+    }
+
+    .history-card-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        flex-wrap: wrap;
+        margin-bottom: 22px;
+    }
+
+    .history-card-heading h3 {
+        color: var(--history-text);
+        font-size: 1.12rem;
+        font-weight: 750;
+        margin: 0 0 6px;
+    }
+
+    .history-card-heading p {
+        color: var(--history-muted);
+        font-size: 0.86rem;
+        margin: 0;
+    }
+
+    .history-live-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        color: #9bf0d0;
+        background: rgba(69, 210, 158, 0.09);
+        border: 1px solid rgba(69, 210, 158, 0.18);
+        border-radius: 30px;
+        padding: 7px 11px;
+        font-size: 0.75rem;
+        font-weight: 700;
+    }
+
+    .history-live-label span {
+        width: 6px;
+        height: 6px;
+        background: #64e4b4;
+        border-radius: 50%;
+    }
+
+    .history-table-wrapper {
+        overflow-x: auto;
+        border: 1px solid var(--history-border);
+        border-radius: 16px;
+    }
+
+    .history-table {
+        width: 100%;
+        min-width: 720px;
+        margin: 0;
+        border-collapse: collapse;
+        vertical-align: middle;
+    }
+
+    .history-table thead th {
+        background: rgba(133, 170, 255, 0.09);
+        color: var(--history-muted);
+        padding: 17px 18px;
+        border-bottom: 1px solid var(--history-border);
+        font-size: 0.74rem;
+        font-weight: 750;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    .history-table tbody td {
+        padding: 17px 18px;
+        color: var(--history-text);
+        background: transparent;
+        border-bottom: 1px solid rgba(157, 185, 239, 0.10);
+        font-size: 0.9rem;
+    }
+
+    .history-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .history-table tbody tr {
+        transition: background 0.25s ease;
+    }
+
+    .history-table tbody tr:hover td {
+        background: rgba(133, 170, 255, 0.045);
+    }
+
+    .history-image-link {
+        display: inline-block;
+        padding: 4px;
+        border: 1px solid var(--history-border);
+        border-radius: 13px;
+        background: rgba(255, 255, 255, 0.03);
+        transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+
+    .history-image-link:hover {
+        transform: translateY(-3px);
+        border-color: var(--history-cyan);
+    }
+
+    .history-image {
+        display: block;
+        width: 72px;
+        height: 72px;
+        object-fit: cover;
+        border-radius: 9px;
+    }
+
+    .history-no-image {
+        display: grid;
+        place-items: center;
+        width: 72px;
+        height: 72px;
+        border-radius: 12px;
+        color: var(--history-muted);
+        background: rgba(133, 170, 255, 0.07);
+        font-size: 0.75rem;
+        text-align: center;
+    }
+
+    .prediction-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        border: 1px solid rgba(133, 170, 255, 0.20);
+        border-radius: 10px;
+        background: rgba(133, 170, 255, 0.09);
+        color: var(--history-blue);
+        font-size: 0.82rem;
+        font-weight: 700;
+    }
+
+    .prediction-badge::before {
+        content: "";
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--history-blue);
+        box-shadow: 0 0 9px rgba(133, 170, 255, 0.65);
+    }
+
+    .confidence-value {
+        color: var(--history-cyan);
+        font-weight: 750;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+
+    .history-date {
+        color: var(--history-muted);
+        white-space: nowrap;
+        font-size: 0.84rem;
+    }
+
+    .history-empty {
+        text-align: center;
+        padding: 65px 20px;
+    }
+
+    .history-empty-icon {
+        display: grid;
+        place-items: center;
+        width: 82px;
+        height: 82px;
+        margin: 0 auto 22px;
+        border-radius: 25px;
+        border: 1px solid var(--history-border);
+        background: rgba(133, 170, 255, 0.08);
+        color: var(--history-cyan);
+        font-size: 2rem;
+    }
+
+    .history-empty h3 {
+        color: var(--history-text);
+        font-size: 1.35rem;
+        font-weight: 750;
+        margin-bottom: 10px;
+    }
+
+    .history-empty p {
+        color: var(--history-muted);
+        font-size: 0.92rem;
+        line-height: 1.7;
+        max-width: 440px;
+        margin: 0 auto 24px;
+    }
+
+    .history-primary-btn {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 20px;
+        border: 1px solid rgba(133, 170, 255, 0.35);
+        border-radius: 12px;
+        background: linear-gradient(110deg, #85aaff, #69e4f2);
+        color: #07111f;
+        font-size: 0.9rem;
+        font-weight: 800;
+        text-decoration: none;
+        box-shadow: 0 8px 25px rgba(105, 228, 242, 0.12);
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .history-primary-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 30px rgba(105, 228, 242, 0.22);
+        color: #07111f;
+    }
+
+    .history-footer-note {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        color: var(--history-muted);
+        font-size: 0.78rem;
+        margin-top: 18px;
+        line-height: 1.6;
+    }
+
+    .history-footer-note svg {
+        flex-shrink: 0;
+        color: var(--history-cyan);
+    }
+
+    @media (max-width: 768px) {
+        .history-page {
+            padding: 25px 12px 40px;
+        }
+
+        .history-card {
+            padding: 16px;
+            border-radius: 18px;
+        }
+
+        .history-header {
+            align-items: flex-start;
+        }
+
+        .history-count {
+            width: 100%;
+        }
+
+        .history-table thead th,
+        .history-table tbody td {
+            padding: 13px 12px;
+        }
+
+        .history-title {
+            letter-spacing: -0.7px;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .history-table tbody tr,
+        .history-image-link,
+        .history-primary-btn {
+            transition: none;
+        }
+    }
+</style>
+
+<div class="history-page">
+    <div class="history-container">
+
+        <div class="history-header">
+            <div>
+                <div class="history-eyebrow">
+                    <span></span>
+                    Brain Tumor AI
+                </div>
+
+                <h1 class="history-title">
+                    Your Prediction <span class="gradient-text">History</span>
+                </h1>
+
+                <p class="history-subtitle">
+                    Review your previous MRI image predictions, confidence scores,
+                    and analysis dates — all in one place.
+                </p>
+            </div>
+
+            <div class="history-count">
+                <div class="history-count-icon">⌁</div>
+                <div>
+                    <div style="font-size: 0.72rem; color: var(--history-muted); margin-bottom: 3px;">
+                        TOTAL RECORDS
+                    </div>
+                    <div style="font-size: 1.1rem; font-weight: 800;">
+                        {{ records|length }} Predictions
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="history-card">
+
+            <div class="history-card-heading">
+                <div>
+                    <h3>Previous Analyses</h3>
+                    <p>Your saved MRI prediction records</p>
+                </div>
+
+                {% if records %}
+                    <div class="history-live-label">
+                        <span></span>
+                        History Available
+                    </div>
+                {% endif %}
+            </div>
+
+            {% if records %}
+                <div class="history-table-wrapper">
+                    <table class="history-table">
+                        <thead>
+                            <tr>
+                                <th>MRI Image</th>
+                                <th>Prediction Result</th>
+                                <th>Confidence Score</th>
+                                <th>Date &amp; Time</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for record in records %}
+                                <tr>
+                                    <td>
+                                        {% if record.image %}
+                                            <a href="{{ record.image.url }}"
+                                               target="_blank"
+                                               rel="noopener noreferrer"
+                                               class="history-image-link"
+                                               title="View MRI image">
+                                                <img
+                                                    src="{{ record.image.url }}"
+                                                    alt="MRI scan"
+                                                    class="history-image"
+                                                    loading="lazy">
+                                            </a>
+                                        {% else %}
+                                            <div class="history-no-image">
+                                                No image
+                                            </div>
+                                        {% endif %}
+                                    </td>
+
+                                    <td>
+                                        <span class="prediction-badge">
+                                            {{ record.prediction }}
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <span class="confidence-value">
+                                            {{ record.confidence|floatformat:2 }}%
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <span class="history-date">
+                                            {{ record.created_at|date:"d M Y, h:i A" }}
+                                        </span>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="history-footer-note">
+                    <svg width="17" height="17" viewBox="0 0 24 24"
+                         fill="none" stroke="currentColor" stroke-width="1.8"
+                         stroke-linecap="round" stroke-linejoin="round"
+                         aria-hidden="true">
+                        <circle cx="12" cy="12" r="9"></circle>
+                        <path d="M12 11v5"></path>
+                        <path d="M12 8h.01"></path>
+                    </svg>
+                    <span>
+                        Confidence scores represent model output and should not be
+                        treated as a medical diagnosis.
+                    </span>
+                </div>
+
+            {% else %}
+                <div class="history-empty">
+                    <div class="history-empty-icon">⌕</div>
+
+                    <h3>No Predictions Yet</h3>
+
+                    <p>
+                        Your prediction history is empty. Start by uploading an
+                        MRI image to view your model's prediction and confidence score.
+                    </p>
+
+                    <a href="{% url 'tumor:prediction' %}"
+                       class="history-primary-btn">
+                        <span>＋</span>
+                        Start New Prediction
+                        <span>→</span>
+                    </a>
+                </div>
+            {% endif %}
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}
